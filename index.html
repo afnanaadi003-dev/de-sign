@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De sign — Create, Design & Edit Anything</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <style>
+    :root {
+      /* Theme 1: Indigo / Violet (Default Canva-inspired) */
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #06b6d4;
+      --bg-tint: #eef2ff;
+      --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+      --gradient-soft: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.08) 50%, rgba(6,182,212,0.12) 100%);
+      --ring: rgba(99, 102, 241, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Dynamic Theme Utility Classes */
+    .theme-bg { background-color: var(--primary); }
+    .theme-bg-dark { background-color: var(--primary-dark); }
+    .theme-bg-tint { background-color: var(--bg-tint); }
+    .theme-text { color: var(--primary); }
+    .theme-text-dark { color: var(--primary-dark); }
+    .theme-border { border-color: var(--primary); }
+    .theme-gradient { background: var(--gradient); }
+    .theme-gradient-soft { background: var(--gradient-soft); }
+    .theme-gradient-text {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .theme-btn {
+      background: var(--gradient);
+      color: #fff;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 8px 20px -6px var(--ring);
+    }
+    .theme-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -6px var(--ring);
+      opacity: 0.95;
+    }
+    .theme-btn:active { transform: translateY(0); }
+
+    /* Mega Menu Dropdowns */
+    .nav-item { position: relative; }
+    .mega-menu {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .nav-item:hover .mega-menu,
+    .nav-item:focus-within .mega-menu,
+    .mega-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Theme Swatch Active Ring */
+    .swatch-btn {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .swatch-btn:hover { transform: scale(1.15); }
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary);
+      transform: scale(1.12);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Editor Canvas & Elements */
+    #canvas-workspace {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-color: #e9eef5;
+    }
+    #design-canvas {
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.25);
+      transform-origin: center center;
+      transition: transform 0.15s ease, width 0.25s ease, height 0.25s ease;
+      overflow: hidden;
+      user-select: none;
+    }
+    .canvas-el {
+      position: absolute;
+      cursor: move;
+      touch-action: none;
+      transform-origin: center center;
+      outline: 2px solid transparent;
+      transition: outline-color 0.12s ease;
+    }
+    .canvas-el:hover { outline: 1.5px dashed var(--primary); }
+    .canvas-el.selected { outline: 2px solid var(--primary); z-index: 50; }
+    .resize-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 999px;
+      right: -6px;
+      bottom: -6px;
+      cursor: nwse-resize;
+      display: none;
+      z-index: 60;
+    }
+    .rotate-handle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: var(--primary);
+      border: 2px solid #fff;
+      border-radius: 999px;
+      left: 50%;
+      top: -24px;
+      transform: translateX(-50%);
+      cursor: grab;
+      display: none;
+      z-index: 60;
+    }
+    .canvas-el.selected .resize-handle,
+    .canvas-el.selected .rotate-handle {
+      display: block;
+    }
+    .canvas-el-text[contenteditable="true"] {
+      cursor: text;
+      outline: 2px solid var(--accent) !important;
+      user-select: text;
+    }
+
+    /* Animated Video Fallback Canvas */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+    .animate-float { animation: floatSlow 6s ease-in-out infinite; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       HOMEPAGE VIEW
+  ========================================================== -->
+  <div id="homepage-view" class="flex-1 flex flex-col">
+
+    <!-- STICKY TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <div class="max-w-[1440px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Left: Logo + Main Nav -->
+        <div class="flex items-center gap-4 lg:gap-6">
+          <a href="#" onclick="scrollToTop(event)" class="flex items-center gap-2.5 group shrink-0">
+            <div class="w-9 h-9 rounded-xl theme-gradient flex items-center justify-center text-white font-black text-lg shadow-md group-hover:rotate-6 transition-transform">
+              D
+            </div>
+            <span class="text-xl font-extrabold tracking-tight text-slate-900">
+              De <span class="theme-gradient-text">sign</span>
+            </span>
+          </a>
+
+          <!-- Desktop Mega Menus -->
+          <nav class="hidden xl:flex items-center gap-1">
+            <!-- PRODUCT -->
+            <div class="nav-item">
+              <button class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+                Product <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+              </button>
+              <div class="mega-menu absolute left-0 top-full pt-2 w-[780px] z-50">
+                <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 grid grid-cols-4 gap-5">
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider theme-text mb-3 flex items-center gap-1.5"><i class="fa-solid fa-laptop-code"></i> Digital Design</h4>
+                    <ul class="space-y-1.5 text-sm text-slate-600" id="mega-digital"></ul>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider theme-text mb-3 flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Print Design</h4>
+                    <ul class="space-y-1.5 text-sm text-slate-600" id="mega-print"></ul>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider theme-text mb-3 flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles"></i> Images & Photos</h4>
+                    <ul class="space-y-1.5 text-sm text-slate-600" id="mega-images"></ul>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider theme-text mb-3 flex items-center gap-1.5"><i class="fa-solid fa-film"></i> Videos & Audio</h4>
+                    <ul class="space-y-1.5 text-sm text-slate-600" id="mega-videos"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PLANS -->
+            <div class="nav-item">
+              <button onclick="openPlansModal()" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+                Plans <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+              </button>
+              <div class="mega-menu absolute left-0 top-full pt-2 w-72 z-50">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-3 space-y-1">
+                  <button onclick="openPlansModal('free')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-seedling"></i></span>
+                    <div><div class="text-sm font-bold">Free</div><div class="text-xs text-slate-500">Start designing for $0</div></div>
+                  </button>
+                  <button onclick="openPlansModal('pro')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg theme-bg-tint theme-text flex items-center justify-center"><i class="fa-solid fa-crown"></i></span>
+                    <div><div class="text-sm font-bold">Pro</div><div class="text-xs text-slate-500">AI tools, Brand Kit & magic</div></div>
+                  </button>
+                  <button onclick="openPlansModal('teams')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+                    <div><div class="text-sm font-bold">Teams</div><div class="text-xs text-slate-500">Collaborate at scale</div></div>
+                  </button>
+                  <button onclick="openPlansModal('enterprise')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-building"></i></span>
+                    <div><div class="text-sm font-bold">Enterprise</div><div class="text-xs text-slate-500">Security, SSO & custom SLA</div></div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- BUSINESS -->
+            <div class="nav-item">
+              <button class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+                Business <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+              </button>
+              <div class="mega-menu absolute left-0 top-full pt-2 w-72 z-50">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-3 space-y-1">
+                  <button onclick="launchEditor('Presentation', 1280, 720, 'brand')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-palette theme-text w-4"></i> Brand Kit & Assets</button>
+                  <button onclick="launchEditor('Whiteboard', 1200, 800)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-people-group theme-text w-4"></i> Team Collaboration</button>
+                  <button onclick="launchEditor('Social Media Post', 800, 800)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-bullhorn theme-text w-4"></i> Marketing Campaigns</button>
+                  <button onclick="launchEditor('Proposal Doc', 650, 840)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-chart-line theme-text w-4"></i> Sales Enablement</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- EDUCATION -->
+            <div class="nav-item">
+              <button class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+                Education <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+              </button>
+              <div class="mega-menu absolute left-0 top-full pt-2 w-64 z-50">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-3 space-y-1">
+                  <button onclick="launchEditor('Classroom Presentation', 1280, 720)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-chalkboard-user theme-text w-4"></i> Teachers</button>
+                  <button onclick="launchEditor('Student Resume', 650, 840)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-graduation-cap theme-text w-4"></i> Students</button>
+                  <button onclick="openPlansModal('teams')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-school theme-text w-4"></i> Schools & Districts</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- HELP -->
+            <div class="nav-item">
+              <button class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+                Help <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+              </button>
+              <div class="mega-menu absolute left-0 top-full pt-2 w-64 z-50">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-3 space-y-1">
+                  <button onclick="showToast('Tutorials guide coming up! Click any template to start.', 'info')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-play-circle theme-text w-4"></i> Video Tutorials</button>
+                  <button onclick="openShortcutsModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-keyboard theme-text w-4"></i> Keyboard Shortcuts</button>
+                  <button onclick="showToast('Joined De sign Creator Community!', 'success')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-comments theme-text w-4"></i> Community</button>
+                  <button onclick="showToast('24/7 Support team is ready to help.', 'info')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium flex items-center gap-2.5"><i class="fa-solid fa-life-ring theme-text w-4"></i> Help Center</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+        </div>
+
+        <!-- Middle: Search Bar -->
+        <div class="hidden md:flex flex-1 max-w-md mx-2 relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="global-search" type="text" placeholder="Search thousands of templates, tools, or start designing..."
+            class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-slate-300 rounded-full outline-none transition-all"
+            onkeydown="if(event.key==='Enter') handleSearch(this.value)" />
+        </div>
+
+        <!-- Right: 5-Color Theme Changer + CTA + Mobile Menu -->
+        <div class="flex items-center gap-2.5 lg:gap-3 shrink-0">
+          <!-- 5-Color Theme Changer -->
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-full border border-slate-200/80" title="Switch Theme Color">
+            <button class="swatch-btn w-4 h-4 rounded-full bg-[#6366f1] active" data-theme="indigo" onclick="setTheme('indigo', this)" title="Indigo Violet"></button>
+            <button class="swatch-btn w-4 h-4 rounded-full bg-[#10b981]" data-theme="emerald" onclick="setTheme('emerald', this)" title="Emerald Green"></button>
+            <button class="swatch-btn w-4 h-4 rounded-full bg-[#f97316]" data-theme="sunset" onclick="setTheme('sunset', this)" title="Sunset Coral"></button>
+            <button class="swatch-btn w-4 h-4 rounded-full bg-[#2563eb]" data-theme="royal" onclick="setTheme('royal', this)" title="Royal Blue"></button>
+            <button class="swatch-btn w-4 h-4 rounded-full bg-[#ec4899]" data-theme="rose" onclick="setTheme('rose', this)" title="Rose Magenta"></button>
+          </div>
+
+          <button onclick="launchEditor('Untitled Design', 1000, 700)" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold theme-btn">
+            <i class="fa-solid fa-plus text-xs"></i> Create a design
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button onclick="toggleMobileMenu()" class="xl:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden xl:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" placeholder="Search templates or tools..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-100 rounded-xl outline-none" onkeydown="if(event.key==='Enter') handleSearch(this.value)" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-sm font-semibold">
+          <a href="#categories-section" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-slate-700">All Categories</a>
+          <button onclick="toggleMobileMenu(); openPlansModal()" class="p-2.5 rounded-xl bg-slate-50 text-slate-700 text-left">Plans & Pricing</button>
+          <button onclick="toggleMobileMenu(); launchEditor('MotionLab Video', 1280, 720, 'video')" class="p-2.5 rounded-xl bg-slate-50 text-slate-700 text-left">MotionLab Video</button>
+          <button onclick="toggleMobileMenu(); openShortcutsModal()" class="p-2.5 rounded-xl bg-slate-50 text-slate-700 text-left">Shortcuts & Help</button>
+        </div>
+        <button onclick="toggleMobileMenu(); launchEditor('Untitled Design', 1000, 700)" class="w-full py-2.5 rounded-xl text-sm font-bold theme-btn">
+          <i class="fa-solid fa-plus mr-1"></i> Create a design
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden theme-gradient-soft border-b border-slate-200/60">
+      <div class="max-w-[1320px] mx-auto px-4 lg:px-6 pt-12 pb-14 text-center relative z-10">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-sm text-xs font-bold theme-text mb-5">
+          <span class="w-2 h-2 rounded-full theme-bg animate-pulse"></span> Introducing De sign MotionLab & AI Studio
+        </span>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 max-w-4xl mx-auto leading-[1.08]">
+          What will you <span class="theme-gradient-text">De sign</span> today?
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+          Create stunning presentations, social graphics, print products, AI-enhanced photos, and HD videos — all in one fast, collaborative studio.
+        </p>
+
+        <!-- Quick-Start Bar -->
+        <div class="mt-7 max-w-2xl mx-auto flex flex-col sm:flex-row gap-2.5 bg-white p-2 rounded-2xl shadow-xl border border-slate-200/80">
+          <div class="flex-1 flex items-center gap-2.5 px-3">
+            <i class="fa-solid fa-wand-magic-sparkles theme-text"></i>
+            <input id="hero-prompt" type="text" placeholder="Describe what to create (e.g. Startup Pitch Deck, Instagram Sale)..."
+              class="w-full py-2 text-sm bg-transparent outline-none text-slate-800"
+              onkeydown="if(event.key==='Enter') handleHeroCreate()" />
+          </div>
+          <button onclick="handleHeroCreate()" class="px-6 py-2.5 rounded-xl text-sm font-bold theme-btn shrink-0">
+            Start Designing
+          </button>
+        </div>
+
+        <!-- Quick Category Pills -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <button onclick="launchEditor('Presentation', 1280, 720, 'presentation')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-tv theme-text"></i> Presentations</button>
+          <button onclick="launchEditor('Social Media Post', 800, 800, 'social')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5"><i class="fa-brands fa-instagram theme-text"></i> Social Media</button>
+          <button onclick="launchEditor('De sign MotionLab', 1280, 720, 'video')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-clapperboard theme-text"></i> MotionLab Video</button>
+          <button onclick="launchEditor('AI Photo Editor', 900, 700, 'ai')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-image theme-text"></i> AI Photo Studio</button>
+          <button onclick="launchEditor('Poster Print', 640, 900, 'poster')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-print theme-text"></i> Posters & Print</button>
+          <button onclick="launchEditor('Modern Resume', 650, 840, 'resume')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-file-lines theme-text"></i> Resumes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMAGE SLIDER / CAROUSEL -->
+    <section class="max-w-[1320px] w-full mx-auto px-4 lg:px-6 pt-12">
+      <div class="flex items-end justify-between mb-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Featured Templates & Inspiration</h2>
+          <p class="text-sm text-slate-500">Click any slide to customize it instantly inside the De sign Studio.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="prevSlide()" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm" aria-label="Previous slide"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+          <button onclick="nextSlide()" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm" aria-label="Next slide"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+        </div>
+      </div>
+
+      <div class="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-slate-900 h-[340px] sm:h-[400px]">
+        <div id="carousel-track" class="flex h-full transition-transform duration-500 ease-out">
+          <!-- Slide 1 -->
+          <div class="min-w-full h-full relative flex items-center">
+            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80" alt="Abstract 3D Gradient" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/55 to-transparent"></div>
+            <div class="relative z-10 p-8 sm:p-12 max-w-xl text-white">
+              <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold uppercase tracking-wider">Pitch Deck</span>
+              <h3 class="mt-3 text-3xl sm:text-4xl font-black leading-tight">Startup & Keynote Presentations</h3>
+              <p class="mt-2 text-sm text-slate-200">Win over investors with crisp typography, glassmorphic cards, and smart color themes.</p>
+              <button onclick="launchEditor('Startup Presentation', 1280, 720, 'presentation')" class="mt-5 px-5 py-2.5 rounded-full text-sm font-bold theme-btn">
+                Use Template <i class="fa-solid fa-arrow-right ml-1.5"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Slide 2 -->
+          <div class="min-w-full h-full relative flex items-center">
+            <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1400&q=80" alt="Brand Identity Design" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/55 to-transparent"></div>
+            <div class="relative z-10 p-8 sm:p-12 max-w-xl text-white">
+              <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold uppercase tracking-wider">Brand Studio</span>
+              <h3 class="mt-3 text-3xl sm:text-4xl font-black leading-tight">Social Media & Brand Kits</h3>
+              <p class="mt-2 text-sm text-slate-200">Design cohesive Instagram posts, stories, logos, and banners in seconds.</p>
+              <button onclick="launchEditor('Brand Social Kit', 800, 800, 'social')" class="mt-5 px-5 py-2.5 rounded-full text-sm font-bold theme-btn">
+                Use Template <i class="fa-solid fa-arrow-right ml-1.5"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Slide 3 -->
+          <div class="min-w-full h-full relative flex items-center">
+            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1400&q=80" alt="Marketing Team Collaboration" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/55 to-transparent"></div>
+            <div class="relative z-10 p-8 sm:p-12 max-w-xl text-white">
+              <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold uppercase tracking-wider">Print Collection</span>
+              <h3 class="mt-3 text-3xl sm:text-4xl font-black leading-tight">Posters, Flyers & Business Cards</h3>
+              <p class="mt-2 text-sm text-slate-200">High-resolution print-ready layouts for events, merch, labels, and invitations.</p>
+              <button onclick="launchEditor('Event Poster', 640, 900, 'poster')" class="mt-5 px-5 py-2.5 rounded-full text-sm font-bold theme-btn">
+                Use Template <i class="fa-solid fa-arrow-right ml-1.5"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Slide 4 -->
+          <div class="min-w-full h-full relative flex items-center">
+            <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=1400&q=80" alt="AI Creative Tools" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/55 to-transparent"></div>
+            <div class="relative z-10 p-8 sm:p-12 max-w-xl text-white">
+              <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold uppercase tracking-wider">AI Photo Studio</span>
+              <h3 class="mt-3 text-3xl sm:text-4xl font-black leading-tight">AI Enhance, Unblur & Remove BG</h3>
+              <p class="mt-2 text-sm text-slate-200">Next-gen photo editing powered by smart sliders, filters, and one-click magic.</p>
+              <button onclick="launchEditor('AI Photo Studio', 900, 700, 'ai')" class="mt-5 px-5 py-2.5 rounded-full text-sm font-bold theme-btn">
+                Open AI Studio <i class="fa-solid fa-wand-magic-sparkles ml-1.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dots -->
+        <div id="carousel-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+          <button onclick="goToSlide(0)" class="w-7 h-2 rounded-full bg-white transition-all"></button>
+          <button onclick="goToSlide(1)" class="w-2.5 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+          <button onclick="goToSlide(2)" class="w-2.5 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+          <button onclick="goToSlide(3)" class="w-2.5 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATCHABLE AUTO-PLAY VIDEO SECTION (De sign MotionLab) -->
+    <section class="max-w-[1320px] w-full mx-auto px-4 lg:px-6 pt-16">
+      <div class="bg-slate-900 rounded-3xl p-6 sm:p-10 lg:p-12 text-white shadow-2xl grid lg:grid-cols-12 gap-8 items-center overflow-hidden relative">
+        <div class="lg:col-span-7 relative">
+          <div class="rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-slate-950 aspect-video relative group">
+            <!-- Watchable Autoplay Video from Pixabay/Public CDN with animated fallback -->
+            <video id="showcase-video" class="w-full h-full object-cover" autoplay muted loop playsinline controls
+              poster="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=80">
+              <source src="https://cdn.pixabay.com/video/2023/10/22/186115-877653483_large.mp4" type="video/mp4">
+              <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+              Your browser does not support HTML5 video.
+            </video>
+            <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur text-[11px] font-bold flex items-center gap-1.5 pointer-events-none">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> AUTO-PLAYING PREVIEW • PIXABAY
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-cyan-300">
+            <i class="fa-solid fa-film"></i> De sign MotionLab
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-black leading-tight">
+            Create studio-grade videos with zero learning curve
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Trim clips, remove video backgrounds, convert photos to dynamic reels, add AI voiceovers, and export smoothly for YouTube, TikTok, and Instagram.
+          </p>
+          <ul class="space-y-2.5 text-sm text-slate-200">
+            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400"></i> AI Video Generator & Smart Enhancer</li>
+            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400"></i> One-Click Video Background Remover</li>
+            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400"></i> Integrated Timeline & AI Voice Generator</li>
+          </ul>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="launchEditor('De sign MotionLab', 1280, 720, 'video')" class="px-6 py-3 rounded-full text-sm font-bold theme-btn">
+              <i class="fa-solid fa-play mr-2"></i> Try the Video Editor
+            </button>
+            <button onclick="toggleVideoSound()" id="sound-toggle-btn" class="px-5 py-3 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
+              <i class="fa-solid fa-volume-xmark mr-1.5"></i> Unmute
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLETE CATEGORY & TOOL DIRECTORY GRID -->
+    <section id="categories-section" class="max-w-[1320px] w-full mx-auto px-4 lg:px-6 pt-16 pb-20 space-y-14">
+      <!-- Filter Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <h2 class="text-3xl font-black text-slate-900">Explore every De sign tool</h2>
+          <p class="text-sm text-slate-500 mt-1">Click any tool or product below to launch the interactive canvas studio pre-configured for it.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterCategory('all', this)" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold theme-bg text-white shadow-sm">All Tools</button>
+          <button onclick="filterCategory('digital', this)" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Digital</button>
+          <button onclick="filterCategory('print', this)" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Print</button>
+          <button onclick="filterCategory('images', this)" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Images & AI</button>
+          <button onclick="filterCategory('videos', this)" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Videos & Audio</button>
+        </div>
+      </div>
+
+      <!-- Category Containers populated by JS -->
+      <div id="category-digital" class="cat-group space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl theme-bg-tint theme-text flex items-center justify-center"><i class="fa-solid fa-laptop-code"></i></div>
+          <h3 class="text-xl font-extrabold text-slate-900">Digital Design</h3>
+        </div>
+        <div id="grid-digital" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+
+      <div id="category-print" class="cat-group space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl theme-bg-tint theme-text flex items-center justify-center"><i class="fa-solid fa-print"></i></div>
+          <h3 class="text-xl font-extrabold text-slate-900">Print Design</h3>
+        </div>
+        <div id="grid-print" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+
+      <div id="category-images" class="cat-group space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl theme-bg-tint theme-text flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <h3 class="text-xl font-extrabold text-slate-900">Images and Photos</h3>
+        </div>
+        <div id="grid-images" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+
+      <div id="category-videos" class="cat-group space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl theme-bg-tint theme-text flex items-center justify-center"><i class="fa-solid fa-film"></i></div>
+          <h3 class="text-xl font-extrabold text-slate-900">Videos and Audio</h3>
+        </div>
+        <div id="grid-videos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+      <div class="max-w-[1320px] mx-auto px-4 lg:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg theme-gradient flex items-center justify-center text-white font-black text-xs">D</div>
+          <span class="font-bold text-slate-800">De sign</span>
+          <span>• Responsive Visual Suite</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+          <button onclick="openPlansModal()" class="hover:text-slate-900">Plans</button>
+          <button onclick="openShortcutsModal()" class="hover:text-slate-900">Shortcuts</button>
+          <button onclick="launchEditor('De sign MotionLab', 1280, 720, 'video')" class="hover:text-slate-900">MotionLab</button>
+          <span>© 2026 De sign Inc.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       INTERACTIVE "DE SIGN" STUDIO EDITOR VIEW
+  ========================================================== -->
+  <div id="editor-view" class="hidden fixed inset-0 z-[100] bg-slate-100 flex flex-col">
+    <!-- Top Editor Toolbar -->
+    <header class="h-14 theme-gradient text-white px-3 sm:px-4 flex items-center justify-between gap-2 shadow-md shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button onclick="backToHome()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-house"></i> <span class="hidden sm:inline">Home</span>
+        </button>
+        <input id="doc-title" type="text" value="Untitled Design"
+          class="bg-white/10 hover:bg-white/20 focus:bg-white focus:text-slate-900 rounded-lg px-3 py-1 text-sm font-semibold outline-none w-32 sm:w-56 transition-colors truncate" />
+        <span id="doc-size-badge" class="hidden md:inline-block text-[11px] bg-black/20 px-2 py-0.5 rounded-full font-mono">1000 × 700</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="undo()" title="Undo (Ctrl+Z)" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fa-solid fa-rotate-left text-xs"></i></button>
+        <button onclick="redo()" title="Redo (Ctrl+Y)" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+
+        <!-- Compact Theme Switcher inside Editor -->
+        <div class="hidden md:flex items-center gap-1 bg-black/20 px-2 py-1 rounded-full mx-1">
+          <button class="w-3.5 h-3.5 rounded-full bg-[#6366f1] border border-white/60" onclick="setTheme('indigo')"></button>
+          <button class="w-3.5 h-3.5 rounded-full bg-[#10b981] border border-white/60" onclick="setTheme('emerald')"></button>
+          <button class="w-3.5 h-3.5 rounded-full bg-[#f97316] border border-white/60" onclick="setTheme('sunset')"></button>
+          <button class="w-3.5 h-3.5 rounded-full bg-[#2563eb] border border-white/60" onclick="setTheme('royal')"></button>
+          <button class="w-3.5 h-3.5 rounded-full bg-[#ec4899] border border-white/60" onclick="setTheme('rose')"></button>
+        </div>
+
+        <button onclick="exportCanvasPNG()" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-bold shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i> <span>Export PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Editor Body -->
+    <div class="flex-1 flex overflow-hidden">
+      <!-- Left Vertical Tool Rail -->
+      <aside class="w-16 sm:w-[74px] bg-slate-900 text-slate-300 flex flex-col items-center py-2 gap-1 shrink-0 overflow-y-auto">
+        <button data-panel="templates" onclick="switchPanel('templates', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold bg-white/15 text-white">
+          <i class="fa-solid fa-layer-group text-base"></i> Templates
+        </button>
+        <button data-panel="elements" onclick="switchPanel('elements', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-shapes text-base"></i> Elements
+        </button>
+        <button data-panel="text" onclick="switchPanel('text', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-font text-base"></i> Text
+        </button>
+        <button data-panel="uploads" onclick="switchPanel('uploads', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-cloud-arrow-up text-base"></i> Uploads
+        </button>
+        <button data-panel="photos" onclick="switchPanel('photos', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-images text-base"></i> Photos
+        </button>
+        <button data-panel="ai" onclick="switchPanel('ai', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-wand-magic-sparkles text-base"></i> AI Studio
+        </button>
+        <button data-panel="video" onclick="switchPanel('video', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-film text-base"></i> Video
+        </button>
+        <button data-panel="bg" onclick="switchPanel('bg', this)" class="tool-rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-semibold hover:bg-white/10">
+          <i class="fa-solid fa-fill-drip text-base"></i> Background
+        </button>
+      </aside>
+
+      <!-- Side Drawer Panel -->
+      <aside id="side-drawer" class="hidden sm:flex w-64 lg:w-72 bg-white border-r border-slate-200 flex-col shrink-0 overflow-y-auto p-4 space-y-4">
+        <!-- Populated dynamically by JS -->
+      </aside>
+
+      <!-- Center Workspace -->
+      <main class="flex-1 flex flex-col overflow-hidden relative">
+        <!-- Contextual Element Toolbar -->
+        <div id="context-toolbar" class="h-11 bg-white border-b border-slate-200 px-3 flex items-center gap-2 overflow-x-auto shrink-0 text-xs">
+          <span class="text-slate-400 font-medium" id="no-selection-hint">Select an element on canvas to edit style, color, layers, or filters.</span>
+          <div id="selection-controls" class="hidden items-center gap-2">
+            <label class="flex items-center gap-1 font-semibold text-slate-600">Color
+              <input id="ctrl-color" type="color" class="w-6 h-6 rounded cursor-pointer border-0" oninput="updateSelectedStyle('color', this.value)" />
+            </label>
+            <div id="text-only-controls" class="flex items-center gap-1.5 border-l border-slate-200 pl-2">
+              <select id="ctrl-font" class="bg-slate-100 rounded px-2 py-1 font-medium outline-none" onchange="updateSelectedStyle('fontFamily', this.value)">
+                <option value="Inter, sans-serif">Inter</option>
+                <option value="Poppins, sans-serif">Poppins</option>
+                <option value="'Playfair Display', serif">Playfair</option>
+                <option value="'JetBrains Mono', monospace">Mono</option>
+              </select>
+              <input id="ctrl-size" type="number" min="10" max="160" value="32" class="w-14 bg-slate-100 rounded px-2 py-1 outline-none" oninput="updateSelectedStyle('fontSize', this.value + 'px')" />
+              <button onclick="toggleBold()" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-black">B</button>
+              <button onclick="toggleItalic()" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 italic font-serif">I</button>
+            </div>
+            <label class="flex items-center gap-1 border-l border-slate-200 pl-2 font-semibold text-slate-600">Opacity
+              <input id="ctrl-opacity" type="range" min="0.1" max="1" step="0.05" value="1" class="w-16" oninput="updateSelectedStyle('opacity', this.value)" />
+            </label>
+            <div class="flex items-center gap-1 border-l border-slate-200 pl-2">
+              <button onclick="reorderLayer(1)" title="Bring Forward" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-arrow-up"></i></button>
+              <button onclick="reorderLayer(-1)" title="Send Backward" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-arrow-down"></i></button>
+              <button onclick="duplicateSelected()" title="Duplicate" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-copy"></i></button>
+              <button onclick="deleteSelected()" title="Delete" class="px-2 py-1 rounded bg-rose-50 text-rose-600 hover:bg-rose-100"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <div id="canvas-workspace" class="flex-1 overflow-auto flex items-center justify-center p-6 sm:p-10" onclick="deselectAll(event)">
+          <div id="design-canvas" style="width: 1000px; height: 700px;"></div>
+        </div>
+
+        <!-- Optional Video Timeline Bar (shown when Video tool is active) -->
+        <div id="video-timeline" class="hidden h-20 bg-slate-900 text-white border-t border-slate-700 px-4 py-2 flex items-center gap-3 shrink-0">
+          <button onclick="toggleTimelinePlay()" id="timeline-play-btn" class="w-9 h-9 rounded-full theme-bg flex items-center justify-center shrink-0"><i class="fa-solid fa-play text-xs"></i></button>
+          <div class="flex-1 flex items-center gap-2 overflow-x-auto">
+            <div class="h-12 w-36 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 p-2 text-[10px] font-bold flex items-end shrink-0 border border-white/30">Scene 1 • Intro</div>
+            <div class="h-12 w-44 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 p-2 text-[10px] font-bold flex items-end shrink-0 border border-white/20">Scene 2 • Main Visual</div>
+            <div class="h-12 w-32 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 p-2 text-[10px] font-bold flex items-end shrink-0 border border-white/20">Scene 3 • Outro</div>
+          </div>
+          <span id="timeline-clock" class="text-xs font-mono text-slate-300 shrink-0">00:00 / 00:15</span>
+        </div>
+
+        <!-- Bottom Zoom & Aspect Bar -->
+        <footer class="h-9 bg-white border-t border-slate-200 px-3 flex items-center justify-between text-xs text-slate-600 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold">Size:</span>
+            <button onclick="resizeCanvas(1280, 720)" class="hover:text-slate-900 px-1.5 py-0.5 rounded bg-slate-100">16:9</button>
+            <button onclick="resizeCanvas(800, 800)" class="hover:text-slate-900 px-1.5 py-0.5 rounded bg-slate-100">1:1</button>
+            <button onclick="resizeCanvas(640, 900)" class="hover:text-slate-900 px-1.5 py-0.5 rounded bg-slate-100">Poster</button>
+            <button onclick="resizeCanvas(540, 960)" class="hover:text-slate-900 px-1.5 py-0.5 rounded bg-slate-100">9:16</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass-minus cursor-pointer" onclick="setZoom(zoom - 0.1)"></i>
+            <input id="zoom-slider" type="range" min="0.3" max="1.5" step="0.05" value="0.7" class="w-20 sm:w-28" oninput="setZoom(parseFloat(this.value))" />
+            <span id="zoom-label" class="font-mono w-9 text-right">70%</span>
+            <i class="fa-solid fa-magnifying-glass-plus cursor-pointer" onclick="setZoom(zoom + 0.1)"></i>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALS (PLANS & SHORTCUTS)
+  ========================================================== -->
+  <div id="plans-modal" class="hidden fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closePlansModal()">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h3 class="text-2xl font-black text-slate-900">De sign Plans & Pricing</h3>
+          <p class="text-sm text-slate-500">Choose the perfect creative plan for you or your team.</p>
+        </div>
+        <button onclick="closePlansModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="border border-slate-200 rounded-2xl p-5 flex flex-col">
+          <h4 class="font-extrabold text-lg">Free</h4>
+          <div class="text-3xl font-black mt-2">$0</div>
+          <p class="text-xs text-slate-500 mt-1">For anyone starting out</p>
+          <ul class="mt-4 space-y-2 text-xs text-slate-600 flex-1">
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> 250,000+ templates</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> 5-Color Studio themes</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> PNG high-res export</li>
+          </ul>
+          <button onclick="closePlansModal(); launchEditor('Free Starter', 1000, 700)" class="mt-5 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">Start Free</button>
+        </div>
+        <div class="border-2 theme-border rounded-2xl p-5 flex flex-col relative theme-bg-tint">
+          <span class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full text-[10px] font-bold theme-bg text-white">POPULAR</span>
+          <h4 class="font-extrabold text-lg">Pro</h4>
+          <div class="text-3xl font-black mt-2">$12<span class="text-sm font-normal text-slate-500">/mo</span></div>
+          <p class="text-xs text-slate-500 mt-1">For solo creators</p>
+          <ul class="mt-4 space-y-2 text-xs text-slate-600 flex-1">
+            <li><i class="fa-solid fa-check theme-text mr-1.5"></i> Everything in Free</li>
+            <li><i class="fa-solid fa-check theme-text mr-1.5"></i> Full AI Studio & BG Remover</li>
+            <li><i class="fa-solid fa-check theme-text mr-1.5"></i> MotionLab Video exports</li>
+          </ul>
+          <button onclick="closePlansModal(); showToast('Pro trial activated in Studio!', 'success'); launchEditor('Pro Design', 1280, 720, 'ai')" class="mt-5 w-full py-2 rounded-xl text-xs font-bold theme-btn">Try Pro Free</button>
+        </div>
+        <div class="border border-slate-200 rounded-2xl p-5 flex flex-col">
+          <h4 class="font-extrabold text-lg">Teams</h4>
+          <div class="text-3xl font-black mt-2">$29<span class="text-sm font-normal text-slate-500">/mo</span></div>
+          <p class="text-xs text-slate-500 mt-1">For growing teams</p>
+          <ul class="mt-4 space-y-2 text-xs text-slate-600 flex-1">
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> Shared Brand Kits</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> Real-time collaboration</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> Team templates library</li>
+          </ul>
+          <button onclick="closePlansModal(); showToast('Team workspace ready!', 'info')" class="mt-5 w-full py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold">Start Team</button>
+        </div>
+        <div class="border border-slate-200 rounded-2xl p-5 flex flex-col">
+          <h4 class="font-extrabold text-lg">Enterprise</h4>
+          <div class="text-3xl font-black mt-2">Custom</div>
+          <p class="text-xs text-slate-500 mt-1">For large organizations</p>
+          <ul class="mt-4 space-y-2 text-xs text-slate-600 flex-1">
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> SSO & enterprise security</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> Dedicated success manager</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i> Unlimited cloud storage</li>
+          </ul>
+          <button onclick="closePlansModal(); showToast('Enterprise sales inquiry sent!', 'success')" class="mt-5 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">Contact Sales</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="shortcuts-modal" class="hidden fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeShortcutsModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-black">Keyboard Shortcuts</h3>
+        <button onclick="closeShortcutsModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Delete Selected</span><kbd class="px-2 py-0.5 bg-slate-100 rounded font-mono text-xs">Delete / Backspace</kbd></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Duplicate</span><kbd class="px-2 py-0.5 bg-slate-100 rounded font-mono text-xs">Ctrl + D</kbd></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Undo</span><kbd class="px-2 py-0.5 bg-slate-100 rounded font-mono text-xs">Ctrl + Z</kbd></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Redo</span><kbd class="px-2 py-0.5 bg-slate-100 rounded font-mono text-xs">Ctrl + Y</kbd></div>
+        <div class="flex justify-between py-1.5"><span>Edit Text Inline</span><kbd class="px-2 py-0.5 bg-slate-100 rounded font-mono text-xs">Double-click</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. THEMES (5-COLOR DYNAMIC THEME CHANGER)
+    ========================================================== */
+    const THEMES = {
+      indigo:  { primary: '#6366f1', dark: '#4f46e5', accent: '#06b6d4', tint: '#eef2ff', grad: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%)', soft: 'linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.08) 50%, rgba(6,182,212,0.12) 100%)', ring: 'rgba(99,102,241,0.35)' },
+      emerald: { primary: '#10b981', dark: '#059669', accent: '#14b8a6', tint: '#ecfdf5', grad: 'linear-gradient(135deg, #10b981 0%, #059669 50%, #06b6d4 100%)', soft: 'linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(20,184,166,0.10) 100%)', ring: 'rgba(16,185,129,0.35)' },
+      sunset:  { primary: '#f97316', dark: '#ea580c', accent: '#f59e0b', tint: '#fff7ed', grad: 'linear-gradient(135deg, #f97316 0%, #ef4444 50%, #f59e0b 100%)', soft: 'linear-gradient(135deg, rgba(249,115,22,0.12) 0%, rgba(245,158,11,0.10) 100%)', ring: 'rgba(249,115,22,0.35)' },
+      royal:   { primary: '#2563eb', dark: '#1d4ed8', accent: '#38bdf8', tint: '#eff6ff', grad: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #06b6d4 100%)', soft: 'linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(56,189,248,0.10) 100%)', ring: 'rgba(37,99,235,0.35)' },
+      rose:    { primary: '#ec4899', dark: '#db2777', accent: '#a855f7', tint: '#fdf2f8', grad: 'linear-gradient(135deg, #ec4899 0%, #db2777 50%, #a855f7 100%)', soft: 'linear-gradient(135deg, rgba(236,72,153,0.12) 0%, rgba(168,85,247,0.10) 100%)', ring: 'rgba(236,72,153,0.35)' }
+    };
+
+    function setTheme(key) {
+      const t = THEMES[key] || THEMES.indigo;
+      const root = document.documentElement.style;
+      root.setProperty('--primary', t.primary);
+      root.setProperty('--primary-dark', t.dark);
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--bg-tint', t.tint);
+      root.setProperty('--gradient', t.grad);
+      root.setProperty('--gradient-soft', t.soft);
+      root.setProperty('--ring', t.ring);
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === key));
+      showToast(`Theme switched to ${key.charAt(0).toUpperCase() + key.slice(1)}`, 'info');
+    }
+
+    /* =========================================================
+       2. COMPLETE CATEGORY DIRECTORY DATA
+    ========================================================== */
+    const CATEGORIES = {
+      digital: [
+        { name: 'Presentations', icon: 'fa-tv', w: 1280, h: 720, preset: 'presentation' },
+        { name: 'Docs', icon: 'fa-file-lines', w: 650, h: 840, preset: 'doc' },
+        { name: 'Resumes', icon: 'fa-id-card', w: 650, h: 840, preset: 'resume' },
+        { name: 'Video editor', icon: 'fa-film', w: 1280, h: 720, preset: 'video' },
+        { name: 'Photo editor', icon: 'fa-sliders', w: 900, h: 700, preset: 'ai' },
+        { name: 'PDF Editor', icon: 'fa-file-pdf', w: 650, h: 840, preset: 'doc' },
+        { name: 'Social media', icon: 'fa-share-nodes', w: 800, h: 800, preset: 'social' },
+        { name: 'Infographics', icon: 'fa-chart-pie', w: 600, h: 950, preset: 'poster' },
+        { name: 'Websites', icon: 'fa-globe', w: 1280, h: 720, preset: 'presentation' },
+        { name: 'Whiteboards', icon: 'fa-chalkboard', w: 1200, h: 800, preset: 'blank' }
+      ],
+      print: [
+        { name: 'Posters', icon: 'fa-scroll', w: 640, h: 900, preset: 'poster' },
+        { name: 'Invitations', icon: 'fa-envelope-open-text', w: 640, h: 900, preset: 'poster' },
+        { name: 'Flyers', icon: 'fa-newspaper', w: 640, h: 900, preset: 'poster' },
+        { name: 'Business cards', icon: 'fa-address-card', w: 840, h: 480, preset: 'card' },
+        { name: 'Cards', icon: 'fa-gift', w: 700, h: 500, preset: 'card' },
+        { name: 'Brochures', icon: 'fa-book-open', w: 900, h: 640, preset: 'presentation' },
+        { name: 'T-shirts', icon: 'fa-shirt', w: 700, h: 800, preset: 'social' },
+        { name: 'Stickers', icon: 'fa-note-sticky', w: 600, h: 600, preset: 'social' },
+        { name: 'Labels', icon: 'fa-tag', w: 700, h: 420, preset: 'card' },
+        { name: 'All print products', icon: 'fa-box-open', w: 640, h: 900, preset: 'poster' }
+      ],
+      images: [
+        { name: 'AI photo editor', icon: 'fa-wand-magic-sparkles', w: 900, h: 700, preset: 'ai' },
+        { name: 'AI image generator', icon: 'fa-sparkles', w: 800, h: 800, preset: 'ai' },
+        { name: 'Logos', icon: 'fa-gem', w: 650, h: 650, preset: 'social' },
+        { name: 'Photo collages', icon: 'fa-table-cells-large', w: 800, h: 800, preset: 'social' },
+        { name: 'Edit text in image', icon: 'fa-font', w: 900, h: 700, preset: 'ai' },
+        { name: 'Unblur image', icon: 'fa-eye', w: 900, h: 700, preset: 'ai' },
+        { name: 'Background remover', icon: 'fa-eraser', w: 900, h: 700, preset: 'ai' },
+        { name: 'Image enhancer', icon: 'fa-bolt', w: 900, h: 700, preset: 'ai' },
+        { name: 'All photo editing tools', icon: 'fa-images', w: 900, h: 700, preset: 'ai' }
+      ],
+      videos: [
+        { name: 'AI video generator', icon: 'fa-robot', w: 1280, h: 720, preset: 'video' },
+        { name: 'AI video editor', icon: 'fa-scissors', w: 1280, h: 720, preset: 'video' },
+        { name: 'Photo to video', icon: 'fa-photo-film', w: 1280, h: 720, preset: 'video' },
+        { name: 'Video enhancer', icon: 'fa-wand-sparkles', w: 1280, h: 720, preset: 'video' },
+        { name: 'Video background remover', icon: 'fa-user-slash', w: 1280, h: 720, preset: 'video' },
+        { name: 'YouTube video editor', icon: 'fa-youtube', w: 1280, h: 720, preset: 'video' },
+        { name: 'AI voice generator', icon: 'fa-microphone-lines', w: 1280, h: 720, preset: 'video' },
+        { name: 'Image to video', icon: 'fa-clapperboard', w: 1280, h: 720, preset: 'video' },
+        { name: 'De sign MotionLab (All Video Tools)', icon: 'fa-rocket', w: 1280, h: 720, preset: 'video', highlight: true }
+      ]
+    };
+
+    function populateDirectories() {
+      Object.entries(CATEGORIES).forEach(([group, items]) => {
+        const grid = document.getElementById(`grid-${group}`);
+        const mega = document.getElementById(`mega-${group}`);
+        items.forEach(item => {
+          const iconPrefix = item.icon === 'fa-youtube' ? 'fa-brands' : 'fa-solid';
+          // Grid Card
+          const card = document.createElement('button');
+          card.className = item.highlight
+            ? 'col-span-2 sm:col-span-2 md:col-span-2 lg:col-span-2 theme-gradient text-white p-4 rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-left flex items-center gap-3.5'
+            : 'group bg-white p-4 rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left flex items-center gap-3';
+          card.innerHTML = item.highlight
+            ? `<div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i class="${iconPrefix} ${item.icon} text-lg"></i></div>
+               <div><div class="font-extrabold text-sm">${item.name}</div><div class="text-[11px] text-white/80">All-in-one video & AI audio suite</div></div>`
+            : `<div class="w-10 h-10 rounded-xl theme-bg-tint theme-text group-hover:scale-110 transition-transform flex items-center justify-center shrink-0"><i class="${iconPrefix} ${item.icon}"></i></div>
+               <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">${item.name}</div>`;
+          card.onclick = () => launchEditor(item.name, item.w, item.h, item.preset);
+          grid.appendChild(card);
+
+          // Mega Menu link
+          const li = document.createElement('li');
+          li.innerHTML = `<button onclick="launchEditor('${item.name.replace(/'/g, "\\'")}', ${item.w}, ${item.h}, '${item.preset}')" class="hover:text-slate-900 hover:translate-x-0.5 transition-all text-left w-full ${item.highlight ? 'font-bold theme-text' : ''}">${item.name}</button>`;
+          mega.appendChild(li);
+        });
+      });
+    }
+
+    function filterCategory(cat, btn) {
+      document.querySelectorAll('.cat-tab').forEach(b => {
+        b.className = 'cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      btn.className = 'cat-tab px-4 py-1.5 rounded-full text-xs font-bold theme-bg text-white shadow-sm';
+      document.querySelectorAll('.cat-group').forEach(g => {
+        g.style.display = (cat === 'all' || g.id === `category-${cat}`) ? 'block' : 'none';
+      });
+    }
+
+    /* =========================================================
+       3. CAROUSEL & VIDEO CONTROLS
+    ========================================================== */
+    let currentSlide = 0;
+    const totalSlides = 4;
+    let slideTimer = setInterval(nextSlide, 5500);
+
+    function updateCarousel() {
+      document.getElementById('carousel-track').style.transform = `translateX(-${currentSlide * 100}%)`;
+      const dots = document.getElementById('carousel-dots').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className = i === currentSlide
+          ? 'w-7 h-2 rounded-full bg-white transition-all'
+          : 'w-2.5 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all';
+      }
+    }
+    function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateCarousel(); resetSlideTimer(); }
+    function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateCarousel(); resetSlideTimer(); }
+    function goToSlide(i) { currentSlide = i; updateCarousel(); resetSlideTimer(); }
+    function resetSlideTimer() { clearInterval(slideTimer); slideTimer = setInterval(nextSlide, 5500); }
+
+    function toggleVideoSound() {
+      const vid = document.getElementById('showcase-video');
+      const btn = document.getElementById('sound-toggle-btn');
+      vid.muted = !vid.muted;
+      btn.innerHTML = vid.muted
+        ? '<i class="fa-solid fa-volume-xmark mr-1.5"></i> Unmute'
+        : '<i class="fa-solid fa-volume-high mr-1.5"></i> Mute';
+    }
+
+    /* =========================================================
+       4. SEARCH, MODALS, TOASTS & MOBILE MENU
+    ========================================================== */
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+    function openPlansModal() { document.getElementById('plans-modal').classList.remove('hidden'); }
+    function closePlansModal() { document.getElementById('plans-modal').classList.add('hidden'); }
+    function openShortcutsModal() { document.getElementById('shortcuts-modal').classList.remove('hidden'); }
+    function closeShortcutsModal() { document.getElementById('shortcuts-modal').classList.add('hidden'); }
+    function scrollToTop(e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function handleSearch(q) {
+      q = (q || '').trim();
+      if (!q) return;
+      launchEditor(q, 1000, 700, q.toLowerCase().includes('video') ? 'video' : 'presentation');
+    }
+    function handleHeroCreate() {
+      const val = document.getElementById('hero-prompt').value.trim();
+      launchEditor(val || 'Untitled Design', 1280, 720, val.toLowerCase().includes('video') ? 'video' : 'presentation');
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      el.className = `${color} text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto animate-slide-up`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i> ${msg}`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    /* =========================================================
+       5. INTERACTIVE "DE SIGN" STUDIO EDITOR
+    ========================================================== */
+    const canvas = document.getElementById('design-canvas');
+    let selectedEl = null;
+    let zoom = 0.7;
+    let history = [];
+    let historyIndex = -1;
+    let timelineInterval = null;
+    let timelineSec = 0;
+
+    function launchEditor(title = 'Untitled Design', w = 1000, h = 700, preset = 'presentation') {
+      document.getElementById('homepage-view').classList.add('hidden');
+      document.getElementById('editor-view').classList.remove('hidden');
+      document.getElementById('doc-title').value = title;
+      resizeCanvas(w, h);
+      document.getElementById('video-timeline').classList.toggle('hidden', preset !== 'video');
+      applyTemplate(preset, title);
+      autoFitZoom();
+      switchPanel(preset === 'ai' ? 'ai' : preset === 'video' ? 'video' : 'templates');
+      showToast(`Opened "${title}" in De sign Studio`, 'success');
+    }
+
+    function backToHome() {
+      document.getElementById('editor-view').classList.add('hidden');
+      document.getElementById('homepage-view').classList.remove('hidden');
+      if (timelineInterval) { clearInterval(timelineInterval); timelineInterval = null; }
+    }
+
+    function resizeCanvas(w, h) {
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      document.getElementById('doc-size-badge').textContent = `${w} × ${h}`;
+      autoFitZoom();
+    }
+
+    function autoFitZoom() {
+      const ws = document.getElementById('canvas-workspace');
+      const w = parseInt(canvas.style.width) || 1000;
+      const h = parseInt(canvas.style.height) || 700;
+      const scale = Math.min((ws.clientWidth - 60) / w, (ws.clientHeight - 60) / h, 1);
+      setZoom(Math.max(0.3, Math.round(scale * 20) / 20));
+    }
+
+    function setZoom(val) {
+      zoom = Math.max(0.3, Math.min(1.5, val));
+      canvas.style.transform = `scale(${zoom})`;
+      document.getElementById('zoom-slider').value = zoom;
+      document.getElementById('zoom-label').textContent = Math.round(zoom * 100) + '%';
+    }
+
+    /* ----- History (Undo / Redo) ----- */
+    function saveState() {
+      const snap = { bg: canvas.style.background, html: canvas.innerHTML };
+      history = history.slice(0, historyIndex + 1);
+      history.push(snap);
+      if (history.length > 30) history.shift();
+      historyIndex = history.length - 1;
+    }
+    function restoreState(idx) {
+      if (idx < 0 || idx >= history.length) return;
+      historyIndex = idx;
+      canvas.style.background = history[idx].bg;
+      canvas.innerHTML = history[idx].html;
+      selectedEl = null;
+      updateContextToolbar();
+      canvas.querySelectorAll('.canvas-el').forEach(bindElementEvents);
+    }
+    function undo() { restoreState(historyIndex - 1); }
+    function redo() { restoreState(historyIndex + 1); }
+
+    /* ----- Templates ----- */
+    function applyTemplate(preset, customTitle) {
+      canvas.innerHTML = '';
+      selectedEl = null;
+      const tColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#6366f1';
+      const grad = getComputedStyle(document.documentElement).getPropertyValue('--gradient').trim();
+
+      if (preset === 'presentation' || preset === 'brand') {
+        canvas.style.background = grad;
+        addShape('circle', { x: 820, y: -60, w: 320, h: 320, bg: 'rgba(255,255,255,0.12)' }, false);
+        addShape('rect', { x: 80, y: 120, w: 120, h: 8, bg: '#ffffff', radius: '99px' }, false);
+        addText(customTitle || 'Creative Strategy 2026', { x: 80, y: 160, size: '56px', color: '#ffffff', weight: '800', w: 720 }, false);
+        addText('Crafted with De sign Studio — drag, resize, or double-click any text to edit.', { x: 80, y: 340, size: '24px', color: 'rgba(255,255,255,0.88)', weight: '400', w: 620 }, false);
+      } else if (preset === 'social') {
+        canvas.style.background = '#0f172a';
+        addShape('circle', { x: 460, y: 40, w: 280, h: 280, bg: tColor }, false);
+        addText('BIG LAUNCH', { x: 70, y: 180, size: '68px', color: '#ffffff', weight: '900', w: 600 }, false);
+        addText('Follow for daily design inspiration & templates.', { x: 70, y: 360, size: '24px', color: '#cbd5e1', weight: '500', w: 500 }, false);
+        addShape('rect', { x: 70, y: 470, w: 220, h: 56, bg: tColor, radius: '99px' }, false);
+        addText('SHOP NOW', { x: 105, y: 484, size: '20px', color: '#ffffff', weight: '700', w: 180 }, false);
+      } else if (preset === 'poster') {
+        canvas.style.background = '#ffffff';
+        addShape('rect', { x: 0, y: 0, w: 640, h: 280, bg: grad }, false);
+        addText(customTitle || 'DESIGN SUMMIT', { x: 50, y: 80, size: '50px', color: '#ffffff', weight: '900', w: 540 }, false);
+        addText('December 2026 • Creative District Hall', { x: 50, y: 330, size: '22px', color: '#0f172a', weight: '700', w: 540 }, false);
+        addText('Join designers, filmmakers, and AI creators for a full day of hands-on workshops and live showcases.', { x: 50, y: 390, size: '18px', color: '#475569', weight: '400', w: 520 }, false);
+        addShape('rect', { x: 50, y: 520, w: 540, h: 6, bg: tColor }, false);
+      } else if (preset === 'resume' || preset === 'doc') {
+        canvas.style.background = '#ffffff';
+        addShape('rect', { x: 0, y: 0, w: 200, h: 840, bg: '#0f172a' }, false);
+        addText('ALEX MORGAN', { x: 230, y: 60, size: '40px', color: '#0f172a', weight: '800', w: 380 }, false);
+        addText('Senior Product Designer', { x: 230, y: 118, size: '20px', color: tColor, weight: '600', w: 350 }, false);
+        addText('EXPERIENCE\n• Lead Designer at Studio Co (2023–2026)\n• UI/UX Architect at PixelLab (2020–2023)', { x: 230, y: 190, size: '17px', color: '#334155', weight: '400', w: 380 }, false);
+      } else if (preset === 'card') {
+        canvas.style.background = '#0f172a';
+        addShape('rect', { x: 0, y: 0, w: 18, h: 480, bg: tColor }, false);
+        addText('De sign Studio', { x: 60, y: 130, size: '44px', color: '#ffffff', weight: '800', w: 500 }, false);
+        addText('hello@designstudio.app • www.de-sign.app', { x: 60, y: 210, size: '18px', color: '#94a3b8', weight: '500', w: 520 }, false);
+      } else if (preset === 'video') {
+        canvas.style.background = '#020617';
+        addShape('rect', { x: 100, y: 100, w: 1080, h: 520, bg: grad, radius: '28px' }, false);
+        addText('De sign MotionLab', { x: 160, y: 240, size: '68px', color: '#ffffff', weight: '900', w: 960 }, false);
+        addText('Scene 1 • Use the Video Timeline below to preview motion.', { x: 160, y: 360, size: '26px', color: 'rgba(255,255,255,0.9)', weight: '500', w: 900 }, false);
+      } else if (preset === 'ai') {
+        canvas.style.background = '#f1f5f9';
+        addImage('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80', { x: 150, y: 90, w: 600, h: 420 }, false);
+        addText('AI Photo Studio', { x: 150, y: 540, size: '36px', color: '#0f172a', weight: '800', w: 600 }, false);
+      } else {
+        canvas.style.background = '#ffffff';
+      }
+      saveState();
+      updateContextToolbar();
+    }
+
+    /* ----- Add Elements ----- */
+    function createElWrapper(opts = {}) {
+      const el = document.createElement('div');
+      el.className = 'canvas-el';
+      el.style.left = (opts.x ?? 120) + 'px';
+      el.style.top = (opts.y ?? 120) + 'px';
+      el.style.opacity = '1';
+      el.dataset.rotate = '0';
+
+      const resizeH = document.createElement('div');
+      resizeH.className = 'resize-handle';
+      const rotateH = document.createElement('div');
+      rotateH.className = 'rotate-handle';
+      el.appendChild(resizeH);
+      el.appendChild(rotateH);
+      bindElementEvents(el);
+      canvas.appendChild(el);
+      return el;
+    }
+
+    function addText(txt = 'Double-click to edit', opts = {}, record = true) {
+      const el = createElWrapper(opts);
+      el.dataset.type = 'text';
+      const inner = document.createElement('div');
+      inner.className = 'canvas-el-text whitespace-pre-wrap outline-none';
+      inner.textContent = txt;
+      inner.style.fontSize = opts.size || '36px';
+      inner.style.color = opts.color || '#0f172a';
+      inner.style.fontWeight = opts.weight || '700';
+      inner.style.fontFamily = opts.font || 'Inter, sans-serif';
+      inner.style.lineHeight = '1.2';
+      inner.style.minWidth = '80px';
+      el.style.width = (opts.w || 360) + 'px';
+      el.prepend(inner);
+      if (record) { selectEl(el); saveState(); }
+      return el;
+    }
+
+    function addShape(shape = 'rect', opts = {}, record = true) {
+      const el = createElWrapper(opts);
+      el.dataset.type = 'shape';
+      const tColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#6366f1';
+      el.style.width = (opts.w || 180) + 'px';
+      el.style.height = (opts.h || 180) + 'px';
+      const inner = document.createElement('div');
+      inner.className = 'w-full h-full shape-inner';
+      inner.style.background = opts.bg || tColor;
+      if (shape === 'circle') inner.style.borderRadius = '9999px';
+      else if (shape === 'star') inner.style.clipPath = 'polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)';
+      else inner.style.borderRadius = opts.radius || '18px';
+      el.prepend(inner);
+      if (record) { selectEl(el); saveState(); }
+      return el;
+    }
+
+    function addImage(src, opts = {}, record = true) {
+      const el = createElWrapper(opts);
+      el.dataset.type = 'image';
+      el.style.width = (opts.w || 360) + 'px';
+      el.style.height = (opts.h || 260) + 'px';
+      const img = document.createElement('img');
+      img.src = src;
+      img.crossOrigin = 'anonymous';
+      img.className = 'w-full h-full object-cover rounded-xl pointer-events-none img-inner';
+      el.prepend(img);
+      if (record) { selectEl(el); saveState(); }
+      return el;
+    }
+
+    /* ----- Drag, Resize, Rotate & Inline Edit ----- */
+    function bindElementEvents(el) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.isContentEditable) return;
+        e.stopPropagation();
+        selectEl(el);
+
+        const isResize = e.target.classList.contains('resize-handle');
+        const isRotate = e.target.classList.contains('rotate-handle');
+        const startX = e.clientX, startY = e.clientY;
+        const origL = parseFloat(el.style.left) || 0;
+        const origT = parseFloat(el.style.top) || 0;
+        const origW = el.offsetWidth;
+        const origH = el.offsetHeight;
+        const origRot = parseFloat(el.dataset.rotate) || 0;
+
+        function onMove(ev) {
+          const dx = (ev.clientX - startX) / zoom;
+          const dy = (ev.clientY - startY) / zoom;
+          if (isResize) {
+            el.style.width = Math.max(40, origW + dx) + 'px';
+            if (el.dataset.type !== 'text') el.style.height = Math.max(30, origH + dy) + 'px';
+          } else if (isRotate) {
+            const angle = origRot + dx * 0.8;
+            el.dataset.rotate = angle;
+            el.style.transform = `rotate(${angle}deg)`;
+          } else {
+            el.style.left = (origL + dx) + 'px';
+            el.style.top = (origT + dy) + 'px';
+          }
+        }
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          saveState();
+        }
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      el.addEventListener('dblclick', (e) => {
+        const textNode = el.querySelector('.canvas-el-text');
+        if (!textNode) return;
+        e.stopPropagation();
+        textNode.contentEditable = 'true';
+        textNode.focus();
+        textNode.onblur = () => { textNode.contentEditable = 'false'; saveState(); };
+      });
+    }
+
+    function selectEl(el) {
+      if (selectedEl) selectedEl.classList.remove('selected');
+      selectedEl = el;
+      el.classList.add('selected');
+      updateContextToolbar();
+    }
+    function deselectAll(e) {
+      if (e.target === canvas || e.target.id === 'canvas-workspace') {
+        if (selectedEl) selectedEl.classList.remove('selected');
+        selectedEl = null;
+        updateContextToolbar();
+      }
+    }
+
+    function updateContextToolbar() {
+      const hint = document.getElementById('no-selection-hint');
+      const ctrls = document.getElementById('selection-controls');
+      const textCtrls = document.getElementById('text-only-controls');
+      if (!selectedEl) {
+        hint.classList.remove('hidden');
+        ctrls.classList.add('hidden');
+        ctrls.classList.remove('flex');
+        return;
+      }
+      hint.classList.add('hidden');
+      ctrls.classList.remove('hidden');
+      ctrls.classList.add('flex');
+      textCtrls.style.display = selectedEl.dataset.type === 'text' ? 'flex' : 'none';
+      document.getElementById('ctrl-opacity').value = selectedEl.style.opacity || 1;
+    }
+
+    function updateSelectedStyle(prop, val) {
+      if (!selectedEl) return;
+      if (prop === 'opacity') { selectedEl.style.opacity = val; return; }
+      const txt = selectedEl.querySelector('.canvas-el-text');
+      const shp = selectedEl.querySelector('.shape-inner');
+      if (prop === 'color') {
+        if (txt) txt.style.color = val;
+        if (shp) shp.style.background = val;
+      } else if (txt) {
+        txt.style[prop] = val;
+      }
+      saveState();
+    }
+    function toggleBold() {
+      const txt = selectedEl?.querySelector('.canvas-el-text');
+      if (!txt) return;
+      txt.style.fontWeight = (txt.style.fontWeight === '800' || txt.style.fontWeight === 'bold') ? '400' : '800';
+      saveState();
+    }
+    function toggleItalic() {
+      const txt = selectedEl?.querySelector('.canvas-el-text');
+      if (!txt) return;
+      txt.style.fontStyle = txt.style.fontStyle === 'italic' ? 'normal' : 'italic';
+      saveState();
+    }
+    function reorderLayer(dir) {
+      if (!selectedEl) return;
+      const z = parseInt(selectedEl.style.zIndex || 1);
+      selectedEl.style.zIndex = Math.max(0, z + dir);
+      saveState();
+    }
+    function duplicateSelected() {
+      if (!selectedEl) return;
+      const clone = selectedEl.cloneNode(true);
+      clone.style.left = (parseFloat(selectedEl.style.left) + 24) + 'px';
+      clone.style.top = (parseFloat(selectedEl.style.top) + 24) + 'px';
+      clone.classList.remove('selected');
+      canvas.appendChild(clone);
+      bindElementEvents(clone);
+      selectEl(clone);
+      saveState();
+    }
+    function deleteSelected() {
+      if (!selectedEl) return;
+      selectedEl.remove();
+      selectedEl = null;
+      updateContextToolbar();
+      saveState();
+    }
+
+    /* ----- Side Drawer Panels ----- */
+    function switchPanel(name, btn) {
+      document.querySelectorAll('.tool-rail-btn').forEach(b => b.classList.remove('bg-white/15', 'text-white'));
+      const targetBtn = btn || document.querySelector(`.tool-rail-btn[data-panel="${name}"]`);
+      if (targetBtn) targetBtn.classList.add('bg-white/15', 'text-white');
+
+      const d = document.getElementById('side-drawer');
+      if (name === 'templates') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">Templates</h4>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button onclick="applyTemplate('presentation','Keynote Pitch')" class="p-3 rounded-xl theme-gradient text-white text-left text-xs font-bold shadow">Pitch Presentation</button>
+            <button onclick="applyTemplate('social')" class="p-3 rounded-xl bg-slate-900 text-white text-left text-xs font-bold shadow">Social Media Launch</button>
+            <button onclick="applyTemplate('poster','DESIGN FEST')" class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-slate-800 text-left text-xs font-bold">Event Poster</button>
+            <button onclick="applyTemplate('resume')" class="p-3 rounded-xl bg-white border border-slate-200 text-slate-800 text-left text-xs font-bold">Modern Resume</button>
+            <button onclick="applyTemplate('card')" class="p-3 rounded-xl bg-slate-800 text-white text-left text-xs font-bold">Business Card</button>
+            <button onclick="applyTemplate('video')" class="p-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-left text-xs font-bold">MotionLab Video</button>
+          </div>`;
+      } else if (name === 'elements') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">Elements & Shapes</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="addShape('rect')" class="h-16 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><div class="w-8 h-8 rounded theme-bg"></div></button>
+            <button onclick="addShape('circle')" class="h-16 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><div class="w-8 h-8 rounded-full theme-bg"></div></button>
+            <button onclick="addShape('star')" class="h-16 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-star text-2xl theme-text"></i></button>
+          </div>`;
+      } else if (name === 'text') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">Typography</h4>
+          <button onclick="addText('Add a heading', {size:'52px', weight:'900', w:520})" class="w-full p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-left font-black text-lg">Add a heading</button>
+          <button onclick="addText('Add a subheading', {size:'30px', weight:'700', w:440})" class="w-full p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-left font-bold text-sm">Add a subheading</button>
+          <button onclick="addText('Add body text here...', {size:'18px', weight:'400', w:400})" class="w-full p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-left text-xs">Add body text</button>`;
+      } else if (name === 'uploads') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">Upload Media</h4>
+          <label class="block w-full py-3 rounded-xl theme-btn text-center text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-upload mr-1.5"></i> Choose Image from Device
+            <input type="file" accept="image/*" class="hidden" onchange="handleLocalUpload(event)" />
+          </label>
+          <p class="text-[11px] text-slate-500">PNG, JPG, or WebP images are placed directly onto your editable canvas.</p>`;
+      } else if (name === 'photos') {
+        const pics = [
+          'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=500&q=80',
+          'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=500&q=80',
+          'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=500&q=80',
+          'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=500&q=80'
+        ];
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">Curated Photos</h4>
+          <div class="grid grid-cols-2 gap-2">${pics.map(p => `<img src="${p}" class="w-full h-24 object-cover rounded-xl cursor-pointer hover:opacity-80" onclick="addImage('${p}')" />`).join('')}</div>`;
+      } else if (name === 'ai') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900"><i class="fa-solid fa-wand-magic-sparkles theme-text mr-1"></i> AI Studio</h4>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700">AI Image Generator</label>
+              <input id="ai-gen-prompt" type="text" placeholder="Neon cyberpunk city..." class="w-full mt-1 p-2 rounded-lg bg-slate-100 outline-none" />
+              <button onclick="addImage('https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=600&q=80'); showToast('AI visual generated onto canvas!','success')" class="mt-1.5 w-full py-2 rounded-lg theme-btn font-bold">Generate Image</button>
+            </div>
+            <div class="border-t pt-3 space-y-2">
+              <div class="font-bold text-slate-700">Image Enhancer & Unblur</div>
+              <label class="block">Brightness <input type="range" min="50" max="150" value="100" class="w-full" oninput="applyImgFilter('brightness', this.value + '%')" /></label>
+              <label class="block">Contrast <input type="range" min="50" max="180" value="100" class="w-full" oninput="applyImgFilter('contrast', this.value + '%')" /></label>
+              <label class="block">Blur / Unblur <input type="range" min="0" max="10" value="0" class="w-full" oninput="applyImgFilter('blur', this.value + 'px')" /></label>
+              <button onclick="applyImgFilter('grayscale','100%')" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">Toggle Grayscale</button>
+              <button onclick="showToast('Background removed (AI simulation)!','success')" class="w-full py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Remove Background</button>
+            </div>
+          </div>`;
+      } else if (name === 'video') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">De sign MotionLab</h4>
+          <p class="text-xs text-slate-500">Use the bottom timeline to preview scenes or add animated cards.</p>
+          <button onclick="document.getElementById('video-timeline').classList.remove('hidden'); showToast('Video timeline enabled!','info')" class="w-full py-2 rounded-xl theme-btn text-xs font-bold">Show Video Timeline</button>
+          <button onclick="showToast('AI Voiceover generated & attached!','success')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-microphone mr-1"></i> Generate AI Voice</button>`;
+      } else if (name === 'bg') {
+        d.innerHTML = `<h4 class="font-extrabold text-sm text-slate-900">Canvas Background</h4>
+          <div class="grid grid-cols-4 gap-2">
+            ${['#ffffff','#0f172a','#eef2ff','#ecfdf5','#fff7ed','#fdf2f8','#6366f1','#10b981'].map(c => `<button onclick="canvas.style.background='${c}'; saveState();" class="h-10 rounded-xl border border-slate-200 shadow-sm" style="background:${c}"></button>`).join('')}
+          </div>
+          <button onclick="canvas.style.background=getComputedStyle(document.documentElement).getPropertyValue('--gradient'); saveState();" class="w-full py-2.5 rounded-xl theme-gradient text-white text-xs font-bold">Apply Theme Gradient</button>`;
+      }
+    }
+
+    function applyImgFilter(type, val) {
+      const target = selectedEl?.querySelector('.img-inner') || canvas.querySelector('.img-inner');
+      if (!target) { showToast('Add or select an image first.', 'info'); return; }
+      target.style.filter = `${type}(${val})`;
+    }
+
+    function handleLocalUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { addImage(reader.result); showToast('Image uploaded to canvas!', 'success'); };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleTimelinePlay() {
+      const btn = document.getElementById('timeline-play-btn');
+      if (timelineInterval) {
+        clearInterval(timelineInterval); timelineInterval = null;
+        btn.innerHTML = '<i class="fa-solid fa-play text-xs"></i>';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-pause text-xs"></i>';
+        timelineInterval = setInterval(() => {
+          timelineSec = (timelineSec + 1) % 16;
+          document.getElementById('timeline-clock').textContent = `00:${String(timelineSec).padStart(2,'0')} / 00:15`;
+        }, 1000);
+      }
+    }
+
+    /* ----- Export PNG ----- */
+    function exportCanvasPNG() {
+      const w = parseInt(canvas.style.width) || 1000;
+      const h = parseInt(canvas.style.height) || 700;
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = canvas.style.background.includes('gradient') ? '#6366f1' : (canvas.style.background || '#ffffff');
+      ctx.fillRect(0, 0, w, h);
+
+      canvas.querySelectorAll('.canvas-el').forEach(el => {
+        const x = parseFloat(el.style.left) || 0;
+        const y = parseFloat(el.style.top) || 0;
+        const ew = el.offsetWidth;
+        const eh = el.offsetHeight;
+        ctx.save();
+        ctx.globalAlpha = parseFloat(el.style.opacity || 1);
+        if (el.dataset.type === 'shape') {
+          const shp = el.querySelector('.shape-inner');
+          ctx.fillStyle = shp.style.background.includes('gradient') ? '#4f46e5' : (shp.style.background || '#6366f1');
+          ctx.fillRect(x, y, ew, eh);
+        } else if (el.dataset.type === 'text') {
+          const t = el.querySelector('.canvas-el-text');
+          ctx.fillStyle = t.style.color || '#0f172a';
+          ctx.font = `${t.style.fontWeight || '700'} ${t.style.fontSize || '32px'} Inter, sans-serif`;
+          ctx.fillText(t.textContent, x, y + parseInt(t.style.fontSize || 32));
+        }
+        ctx.restore();
+      });
+
+      const link = document.createElement('a');
+      link.download = `${(document.getElementById('doc-title').value || 'de-sign').replace(/\s+/g, '-').toLowerCase()}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Design exported as PNG!', 'success');
+    }
+
+    /* ----- Keyboard Shortcuts ----- */
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('editor-view').classList.contains('hidden')) return;
+      if (e.target.isContentEditable || e.target.tagName === 'INPUT') return;
+      if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    });
+
+    /* Init */
+    populateDirectories();
+  </script>
+</body>
+</html>
